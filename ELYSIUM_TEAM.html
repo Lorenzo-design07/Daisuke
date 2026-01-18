@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestione Team Minigioco</title>
+  <style>
+    :root {
+      --bg: #050814;
+      --bg-alt: #0d111c;
+      --card: #111827;
+      --card-border: #1f2937;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --accent: #22d3ee;
+      --accent-soft: rgba(34,211,238,0.15);
+      --danger: #f97373;
+      --success: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 40%, #000 100%);
+      color: var(--text);
+      font-size: 18px;
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 26px;
+      margin: 0 0 20px 0;
+    }
+
+    h1 span.icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #22d3ee, #3b82f6);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #0f172a;
+    }
+
+    h2 {
+      margin-top: 30px;
+      font-size: 22px;
+      color: var(--text);
+    }
+
+    p { color: var(--text-muted); }
+
+    .btn {
+      padding: 8px 16px;
+      margin-right: 6px;
+      margin-top: 6px;
+      font-size: 16px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    .btn:hover {
+      background: #111827;
+      border-color: var(--accent);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #22d3ee, #0ea5e9);
+      border-color: transparent;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      transform: translateY(-1px);
+    }
+
+    /* PRESENZE – stile “fogli” più grandi */
+    .page-block {
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: radial-gradient(circle at top left, rgba(34,211,238,0.05), #020617);
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+    .page-block h3 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      color: var(--accent);
+    }
+    .players-grid {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .player-cell {
+      width: 33%;
+      box-sizing: border-box;
+      padding: 4px 6px;
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .player-label {
+        color: var(--text);
+      }
+      
+      .player-label.capo {
+        color: #fbbf24;           /* giallo caldo */
+        font-weight: 600;
+      }
+      
+      .player-label.vice {
+        color: #22d3ee;           /* azzurrino */
+        font-weight: 600;
+      }
+      
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      transform: scale(1.2);
+      margin-right: 8px;
+      accent-color: var(--accent);
+    }
+
+    /* TAB RISULTATI */
+
+    .tabs {
+      display: flex;
+      gap: 18px;
+      border-bottom: 1px solid #1f2937;
+      margin-bottom: 16px;
+      margin-top: 10px;
+    }
+    .tab {
+      padding: 10px 4px;
+      font-size: 16px;
+      cursor: pointer;
+      color: var(--text-muted);
+      position: relative;
+      white-space: nowrap;
+    }
+    .tab.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, #22d3ee, #0ea5e9);
+      border-radius: 999px;
+    }
+
+    .results-container {
+      margin-top: 10px;
+    }
+
+    .team-card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 30px rgba(15,23,42,0.6);
+    }
+    .team-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .team-title-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 13px;
+      color: var(--accent);
+    }
+
+    .sub-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 16px;
+    }
+    .sub-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1px solid #1f2937;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--accent);
+      background: #020617;
+    }
+    .sub-from {
+      color: var(--danger);
+      font-weight: 500;
+    }
+    .sub-to {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+    .sub-arrow {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    textarea {
+        width: 100%;
+        height: 320px;       
+        font-size: 18px;      
+        background: #020617;
+        color: var(--text);
+        border-radius: 8px;
+        border: 1px solid #1f2937;
+        padding: 10px;
+      }
+    
+      #counter-box {
+        margin-top: 8px;
+        margin-bottom: 8px;
+        font-size: 18px;
+        color: var(--text);
+      }
+      #counter-box span {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      
+      
+  </style>
+</head>
+<body>
+
+<h1><span class="icon">📊</span>ELYSIUM</h1>
+
+<h2>1. present</h2>
+<p>Check the players present, the team leaders are indicated in yellow and the reserve leaders are indicated in blue. then click on generate teams and look at the bottom. </p>
+
+<div id="players-container"></div>
+<div id="counter-box">
+  select players: <span id="players-count">0</span>
+</div>
+
+
+<button class="btn" onclick="selectAll()">Select all</button>
+<button class="btn" onclick="deselectAll()">Deselect all</button>
+
+<h2>2. substitutions and teams</h2>
+
+<div class="tabs">
+  <div class="tab active" data-tab="subs">substitutions</div>
+  <div class="tab" data-tab="absent">absent</div>
+  <div class="tab" data-tab="final">final list</div>
+</div>
+
+<div class="results-container" id="results-container">
+  <!-- riempito via JS -->
+</div>
+
+<button class="btn btn-primary" onclick="generateTeams()">generate teams</button>
+<button class="btn" onclick="downloadTxt()">download text file</button>
+
+<h2>text file preview</h2>
+<textarea id="txt-preview" readonly></textarea>
+
+<script>
+// ---- DATI BASE ----
+const baseTeams = [
+  { name: "Team JD", size: 6, members: ["JD", "KID", "XATZ", "ROCKY", "KARI", "ROY"] },
+  { name: "Team 3A", size: 6, members: ["3A", "CDUB", "VALKON", "HIRO", "SMOKEY", "YANKEE"] },
+  { name: "Team Hawk", size: 5, members: ["HAWK", "KOH", "VENOM", "REACHER", "SUKE"] },
+  { name: "Team Jay", size: 5, members: ["JAY", "KATE", "SMILEY", "PHARMA", "ULTRA"] },
+  { name: "Team Sparrow", size: 5, members: ["SPARROW", "GODZ", "DAAL", "RECON", "GOOFY"] },
+  { name: "Boost Collectors", size: 3, members: ["INDIA", "MAFIA", "ALI"] }
+]; 
+
+
+// capisquadra e vice estratti dal file GBTW.[file:1]
+const capiSquadra = new Set([
+  norm("JD"),
+  norm("3A"),
+  norm("HAWK"),
+  norm("JAY"),
+  norm("SPARROW"),
+  //norm("BOOST_COLLECTORS") // se vuoi evidenziare anche il capo booster
+]);
+
+const viceSquadra = new Set([
+  norm("KID"),
+  norm("CDUB"),
+  norm("KOH"),
+  norm("KATE"),
+  norm("GODZ")
+]);
+
+
+
+const allianceNamesRaw = `
+SUKE
+JD
+3A
+JAY
+HAWK
+VALKON
+SPARROW
+KID
+KH
+CDUB
+KATE
+SMOKEY
+SILVIUS
+HIRO
+KUYA
+GODZ
+ROCKY
+YANKEE
+KOH
+XATZ
+BRODIE
+BRAVO
+DAAL
+SMILEY
+LONEWOLF
+NINO
+GOOFY
+HARLEY
+INDIA
+NEG
+MANYL
+VENOM
+LUFFY
+KARI
+REACHER
+GIZZMO
+RIDDLE
+COLA
+RICK
+TOM
+TBB
+BASQUIAT
+SNAKE
+RECON
+ULTRA
+EISVOGEL
+ROY
+MAGIC
+ALI
+MAFIA
+PHARMA
+MUSTANG
+PORK
+IRON
+`; // [file:2]
+
+function norm(n) {
+  return n.trim().toUpperCase().replace(/\s+/g, "_");
+}
+
+const aliasToAlliance = {
+  "SMILEY70": "SMILEY",
+  "ME_PHARMACIST": "PHARMA",
+  "KARI555": "KARI",
+  "SRM_INDIA": "INDIA",
+  "KILL_GOOFY": "GOOFY"
+};
+
+let allianceNames = Array.from(
+  new Set(
+    allianceNamesRaw.split(/\s+/)
+      .map(n => n.trim())
+      .filter(n => n.length > 0)
+      .map(n => norm(n))
+  )
+);
+
+const excelPlayersSet = new Set();
+baseTeams.forEach(t => t.members.forEach(m => excelPlayersSet.add(norm(m))));
+
+let allPlayersSet = new Set(allianceNames);
+baseTeams.forEach(team => {
+  team.members.forEach(m => {
+    const nm = norm(m);
+    const ali = aliasToAlliance[nm] ? norm(aliasToAlliance[nm]) : nm;
+    allPlayersSet.add(ali);
+  });
+});
+let allPlayers = Array.from(allPlayersSet).sort();
+
+// --- PRESENZE SU "FOGLI" ---
+function buildPlayersTable() {
+    const container = document.getElementById("players-container");
+    container.innerHTML = "";
+  
+    const pageDiv = document.createElement("div");
+    pageDiv.className = "page-block";
+  
+    const title = document.createElement("h3");
+    title.textContent = "alliance presence";
+    pageDiv.appendChild(title);
+  
+    const grid = document.createElement("div");
+    grid.className = "players-grid";
+  
+    allPlayers.forEach(name => {
+        const id = "chk_" + name.replace(/\W+/g, "_");
+        const cell = document.createElement("div");
+        cell.className = "player-cell";
+      
+        const label = document.createElement("label");
+        label.htmlFor = id;
+        label.className = "player-label";
+      
+        // name è già normalizzato in allPlayers (tipo JD, 3A, HAWK ecc.)
+        const nNorm = name; // allPlayers è già maiuscolo/_
+      
+        if (capiSquadra.has(nNorm)) {
+          label.classList.add("capo");
+        } else if (viceSquadra.has(nNorm)) {
+          label.classList.add("vice");
+        }
+      
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.id = id;
+        chk.setAttribute("data-name", name);
+        // lasci la scelta: true/false come preferisci
+        chk.checked = false;
+        chk.addEventListener("change", updatePlayersCount);
+
+      
+        label.appendChild(chk);
+        label.appendChild(document.createTextNode(name));
+        cell.appendChild(label);
+        grid.appendChild(cell);
+      });
+      
+  
+    pageDiv.appendChild(grid);
+    container.appendChild(pageDiv);
+  }
+  
+
+function selectAll() {
+  document
+    .querySelectorAll('#players-container input[type="checkbox"]')
+    .forEach(chk => chk.checked = true);
+  updatePlayersCount();  // aggiorna contatore
+}
+
+function deselectAll() {
+  document
+    .querySelectorAll('#players-container input[type="checkbox"]')
+    .forEach(chk => chk.checked = false);
+  updatePlayersCount();  // aggiorna contatore
+}
+  
+function getPresentPlayers() {
+  const present = [];
+  document
+    .querySelectorAll('#players-container input[type="checkbox"]')
+    .forEach(chk => { if (chk.checked) present.push(chk.getAttribute("data-name")); });
+  return present;
+}
+
+function updatePlayersCount() {
+  const checkboxes = document.querySelectorAll('#players-container input[type="checkbox"]');
+  let count = 0;
+  checkboxes.forEach(chk => {
+    if (chk.checked) count++;
+  });
+  const span = document.getElementById("players-count");
+  if (span) {
+    span.textContent = count;
+  }
+}
+
+
+// --- GENERAZIONE TEAM + RISULTATI “BELLI” ---
+let lastTxtContent = "";
+let lastFinalTeams = [];
+let lastSubs = {};
+let lastAbsents = [];
+
+function generateTeams() {
+  const present = getPresentPlayers();
+  const presentSet = new Set(present);
+
+  const presentExcel = new Set();
+  const presentReserves = [];
+  present.forEach(p => {
+    if (excelPlayersSet.has(p)) presentExcel.add(p);
+    else presentReserves.push(p);
+  });
+
+  let reserveIndex = 0;
+  const finalTeams = [];
+  const subsByTeam = {};
+  const absents = [];
+
+  baseTeams.forEach(team => {
+    const finalMembers = [];
+    const normalizedMembers = team.members.map(m => norm(m));
+    const neededSize = team.size;
+    const teamSubs = [];
+
+    normalizedMembers.forEach(m => {
+      if (presentExcel.has(m)) {
+        finalMembers.push(m);
+      } else {
+        // titolare assente
+        absents.push(m);
+        if (reserveIndex < presentReserves.length) {
+          const sub = presentReserves[reserveIndex++];
+          finalMembers.push(sub);
+          teamSubs.push({ from: m, to: sub });
+        } else {
+          finalMembers.push("(VUOTO)");
+        }
+      }
+    });
+
+    while (finalMembers.length < neededSize) {
+      if (reserveIndex < presentReserves.length) {
+        const sub = presentReserves[reserveIndex++];
+        finalMembers.push(sub);
+        teamSubs.push({ from: "(EXTRA)", to: sub });
+      } else {
+        finalMembers.push("(VUOTO)");
+      }
+    }
+
+    finalTeams.push({ name: team.name, members: finalMembers });
+    subsByTeam[team.name] = teamSubs;
+  });
+
+  lastFinalTeams = finalTeams;
+  lastSubs = subsByTeam;
+  lastAbsents = absents;
+
+  buildTxtPreview(finalTeams);
+  renderResultsTabs("subs");
+}
+
+function buildTxtPreview(finalTeams) {
+  let lines = [];
+  finalTeams.forEach(team => {
+    lines.push(team.name + ":");
+    team.members.forEach(m => lines.push("  - " + m));
+    lines.push("");
+  });
+  lastTxtContent = lines.join("\n");
+  document.getElementById("txt-preview").value = lastTxtContent;
+}
+
+function downloadTxt() {
+  if (!lastTxtContent) {
+    alert("Prima genera le squadre.");
+    return;
+  }
+  const blob = new Blob([lastTxtContent], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "teams-minigioco.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// --- RENDER TABS (Sostituzioni / Assenti / Roster finale) ---
+function renderResultsTabs(tab) {
+  document.querySelectorAll(".tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.tab === tab);
+  });
+
+  const container = document.getElementById("results-container");
+  container.innerHTML = "";
+
+  if (!lastFinalTeams.length) {
+    const p = document.createElement("p");
+    p.textContent = "No results yet. Generate teams to see the analysis.";
+    container.appendChild(p);
+    return;
+  }
+
+  if (tab === "subs") {
+    lastFinalTeams.forEach(team => {
+      const card = document.createElement("div");
+      card.className = "team-card";
+
+      const title = document.createElement("div");
+      title.className = "team-title";
+      title.innerHTML = `<span class="team-title-badge">T</span>${team.name}`;
+      card.appendChild(title);
+
+      const teamSubs = lastSubs[team.name] || [];
+      if (!teamSubs.length) {
+        const p = document.createElement("p");
+        p.style.color = "#9ca3af";
+        p.textContent = "Nessuna sostituzione per questo team.";
+        card.appendChild(p);
+      } else {
+        teamSubs.forEach(s => {
+          const line = document.createElement("div");
+          line.className = "sub-line";
+          line.innerHTML = `
+            <span class="sub-icon">S</span>
+            <span class="sub-from">${s.from}</span>
+            <span class="sub-arrow">→</span>
+            <span class="sub-to">${s.to}</span>
+          `;
+          card.appendChild(line);
+        });
+      }
+
+      container.appendChild(card);
+    });
+  }
+
+  if (tab === "absent") {
+    const card = document.createElement("div");
+    card.className = "team-card";
+    const title = document.createElement("div");
+    title.className = "team-title";
+    title.innerHTML = `<span class="team-title-badge">A</span>Assenti titolari`;
+    card.appendChild(title);
+
+    if (!lastAbsents.length) {
+      const p = document.createElement("p");
+      p.style.color = "#9ca3af";
+      p.textContent = "Nessun titolare assente.";
+      card.appendChild(p);
+    } else {
+      lastAbsents.forEach(a => {
+        const line = document.createElement("div");
+        line.className = "sub-line";
+        line.innerHTML = `<span class="sub-icon">✖</span><span class="sub-from">${a}</span>`;
+        card.appendChild(line);
+      });
+    }
+    container.appendChild(card);
+  }
+
+  if (tab === "final") {
+    lastFinalTeams.forEach(team => {
+      const card = document.createElement("div");
+      card.className = "team-card";
+      const title = document.createElement("div");
+      title.className = "team-title";
+      title.innerHTML = `<span class="team-title-badge">T</span>${team.name}`;
+      card.appendChild(title);
+
+      team.members.forEach(m => {
+        const line = document.createElement("div");
+        line.className = "sub-line";
+        line.innerHTML = `<span class="sub-icon">•</span><span>${m}</span>`;
+        card.appendChild(line);
+      });
+      container.appendChild(card);
+    });
+  }
+}
+
+// cambio tab al click
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => renderResultsTabs(t.dataset.tab));
+});
+
+// avvio
+buildPlayersTable();
+updatePlayersCount();
+renderResultsTabs("subs");
+</script>
+
+</body>
+</html>
